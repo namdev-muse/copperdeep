@@ -1,5 +1,16 @@
 # Copperdeep — DEVLOG
 
+## v0.2.0 — M2 level craft (2026-12-08)
+
+Nine new hand-crafted levels (L4–L12), solver pars 11–19 strictly increasing from L3 (full arc 7, 10, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19; budgets par+3). Each level has its own layout, switch topology, grade profile, depot placement and par: The Convoy (shared-switch timing on one lane), Twin Seams (parallel-lane action economy), Three Smelters (three-cart switch dance), The Full Shift (everything at once), The Junction (three parallel lanes, tight deadlines), Iron Haul (heavy long haul, two points standing wrong), Deep Cut (tin switchback), The Long Switchback (depot load-bearing), The Switchback (longest single-cart route).
+
+**Design method:** levels were authored as ASCII mines and certified by the exact IDA* solver; pars were tuned empirically — adding a grade can only help the solver (speed 2 is never slower), so pars were raised by *removing* grades that enabled speed-2 runs and by lengthening routes. Two design traps found and fixed in the loop: a north lane crossing an east lane at a `-` cell silently breaks the route (the crossing cell must be `|` and the east lane must end at the switch), and adjacent grades on different carts' lanes can synchronise brake windows onto one turn and make a level unsolvable. Delivery slack is ≥1 turn on every cart (no cart delivers exactly on her deadline). M4 seeds planted: spare brake wear on most carts, depots placed where a run will later be saved (L9's depot is load-bearing — without it the heavy brakes give out before the last grade), staggered deadlines.
+
+**Bot gates (all passing):** solver clears all 12 at par; decision bot clears all 12 at par via public act(); greedy delivering, spam-switch/brake/shunt, no-input wait, and random-act (0/200 per level) bots lose everywhere; switch-only / brake-only / shunt-only solvers fail all 12; wear-blind and deadline-blind optima still coincide with the real pars on L2/L3.
+
+**Tests (all green):** smoke 126/126; bot all gates passed. Render-check + size sweep + live playtest run after this entry (see the M2 run log).
+
+
 ## v0.1.0 — M1 core (2026-12-08)
 
 The first mine of the chain. Three hand-crafted levels (First Seam, The Long Drop, Three Carts) with solver-certified pars 7/10/10 and budgets par+3 (10/13/13). One readable verb — route the ore — with four tools (SWITCH throw, BRAKE, SHUNT hold, WAIT), named denials, and a deterministic sim in `physics.js` (IDA* solver, momentum + brake wear + smelter order schedule defined and unit-tested, locked in the UI as `?` slots for M4).
