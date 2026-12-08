@@ -1,4 +1,4 @@
-// Copperdeep v0.2.0 — Three.js presentation layer.
+// Copperdeep v0.3.0 — Three.js presentation layer.
 // Pure sim lives in physics.js (no DOM, no Three.js). This file owns
 // rendering, input, audio, game feel and the screen stack.
 //
@@ -778,8 +778,24 @@ function buildLevelView(board) {
         );
         lamp.position.set(0.55, 1.25, 0.4);
         furnace.add(lamp);
+        // Ore pile: grows at the smelter mouth when its cart is
+        // delivered — progression visible in the world, not only in
+        // the HUD (itch.io rule). Starts invisible, grows to a mound.
+        const pile = new THREE.Mesh(
+          new THREE.SphereGeometry(0.34, 12, 8),
+          new THREE.MeshStandardMaterial({
+            color: oreColor, emissive: oreColor, emissiveIntensity: 0.15,
+            roughness: 0.9, metalness: 0.15,
+          }),
+        );
+        const pileDir = new THREE.Vector3(mo.x, 0, mo.z).normalize();
+        pile.position.set(pileDir.x * 1.05, 0.12, pileDir.z * 1.05);
+        pile.scale.setScalar(0.001);
+        pile.visible = false;
+        pile.castShadow = true;
+        furnace.add(pile);
         view.group.add(furnace);
-        view.smelter = { group: furnace, mouth, lamp, ore, entryDir };
+        view.smelter = { group: furnace, mouth, lamp, pile, ore, entryDir };
       }
     }
   }
@@ -881,6 +897,14 @@ function syncLevelView(run, dt) {
       const delivered = run.carts.some((c) => c.ore === ore && c.delivered);
       v.smelter.mouth.material.emissiveIntensity = delivered ? 4 : 1.4 + Math.sin(state.cartPulse * 1.3) * 0.4;
       v.smelter.lamp.material.emissiveIntensity = delivered ? 3 : 0.25;
+      // The ore pile grows in over ~a second once its cart is in.
+      if (v.smelter.pile) {
+        const target = delivered ? 1 : 0.001;
+        const cur = v.smelter.pile.scale.x;
+        const next = cur + (target - cur) * Math.min(1, (dt || 0.016) * 4);
+        v.smelter.pile.scale.set(next, Math.max(0.001, next * 0.5), next);
+        v.smelter.pile.visible = next > 0.03;
+      }
     }
   }
   // Carts glide to their cells (they advance one cell per tick).
@@ -962,15 +986,20 @@ function showPop(text, x, y, cls = 'pop-info') {
   setTimeout(() => el.remove(), 950);
 }
 let toastTimer = null;
+let toastKind = 'info'; // 'denial' | 'info' — a denial cue clears the
+// moment the player picks another tool (M2 carryover: the reason was
+// named, then the player moved on — it must not outstay its welcome).
 function hideToast() {
   $('hud-toast').classList.add('hidden');
   state.toastUntil = 0;
+  toastKind = 'info';
   if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
 }
-function showToast(text, ms = 2600) {
+function showToast(text, ms = 2600, kind = 'info') {
   const t = $('hud-toast');
   t.textContent = text;
   t.classList.remove('hidden');
+  toastKind = kind;
   state.toastUntil = performance.now() + ms;
   // Belt and braces: the rAF loop also hides the toast at expiry,
   // but expiry must not depend on the loop — a throttled or
@@ -1162,6 +1191,9 @@ function feelInfo() {
     denialMarkerVisible: !!(denialMarker && denialMarker.visible),
     cartsVisible: cartViews.filter((v) => v.group.visible).length,
     smeltersLit: state.run ? state.run.carts.filter((c) => c.delivered).length : 0,
+    // Ore-pile growth per smelter cell (0 = none, 1 = full mound) —
+    // the world-visible twin of the delivery count.
+    orePiles: cellViews.filter((v) => v && v.smelter).map((v) => +(v.smelter.pile ? v.smelter.pile.scale.x : 0).toFixed(2)),
     toastVisible: !$('hud-toast').classList.contains('hidden'),
     lowTurns: !!(state.run && !state.demo && (state.run.board.budget - state.run.turn) <= 3 && state.run.phase === 'playing'),
   };
@@ -1373,7 +1405,7 @@ function doAct(tool, x, y) {
     }
     fireFx('denied', { cell: cellOk ? { x, y } : null });
     playSfx(`denied-${run.deniedReason}`);
-    showToast(deniedText(tool, run.deniedReason), 2200);
+    showToast(deniedText(tool, run.deniedReason), 2200, 'denial');
     updateHud();
     return false;
   }
@@ -1453,9 +1485,24 @@ function pickCell(clientX, clientY) {
   return cell;
 }
 function setTool(t) {
+  // Picking another tool moves on from a denial cue (M2 carryover).
+  if (toastKind === 'denial') hideToast();
   state.tool = t;
   updateHud();
   playSfx('ui');
+}
+function toolButton(t) {
+  // Clicking the already-picked tool acts with it at the cursor —
+  // the M2 playtest gap was that buttons only selected and nothing
+  // on screen said so. A first click on the default tool acts at the
+  // starting cursor (a named, free denial if there is nothing to act
+  // on); the flow line under the tools says this. WAIT already acts
+  // at once, so it keeps its own handler.
+  if (state.tool === t && state.phase === 'playing' && !state.demo && state.run) {
+    doAct(t, state.cursor.x, state.cursor.y);
+    return;
+  }
+  setTool(t);
 }
 const TOOL_ORDER = ['switch', 'brake', 'shunt', 'wait'];
 function cycleTool() {
@@ -1757,9 +1804,9 @@ function wireButtons() {
   for (const id of ['btn-mute-hud', 'btn-mute-menu', 'btn-mute-pause']) {
     $(id).addEventListener('click', () => { ensureAudio(); toggleMute(); });
   }
-  $('tool-switch').addEventListener('click', () => setTool('switch'));
-  $('tool-brake').addEventListener('click', () => setTool('brake'));
-  $('tool-shunt').addEventListener('click', () => setTool('shunt'));
+  $('tool-switch').addEventListener('click', () => toolButton('switch'));
+  $('tool-brake').addEventListener('click', () => toolButton('brake'));
+  $('tool-shunt').addEventListener('click', () => toolButton('shunt'));
   $('tool-wait').addEventListener('click', () => { doAct('wait'); });
   $('chip-momentum').addEventListener('click', () => {
     showToast('Momentum — carts gain speed on downhill grades; a fast cart derails on the points, a bend, or past her smelter. The full momentum depth deepens in later levels (M4).', 3200);

@@ -1,4 +1,4 @@
-// Copperdeep v0.2.0 — pure simulation core (no DOM, no Three.js).
+// Copperdeep v0.3.0 — pure simulation core (no DOM, no Three.js).
 //
 // A 3D minecart-switching puzzle. The ONE verb: ROUTE THE ORE.
 // Each turn the player performs ONE action — FLIP a track switch,
@@ -62,7 +62,7 @@
 //    one past the budget (no bite); Levels 2–3 stagger them so the
 //    delivery order is itself a decision.
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 export const SAVE_KEY = 'copperdeep-save-v1';
 
 export const TOOLS = ['switch', 'brake', 'shunt', 'wait'];
@@ -296,7 +296,7 @@ export const LEVELS = [
   parseLevel({
     id: 4,
     name: 'The Convoy',
-    hint: 'An iron cart leads, a copper cart follows — and the follower gains on the grades. Brake the copper cart before she rear-ends the iron, throw the points at I5 north for her once the iron is through, and brake the iron before the smelter.',
+    hint: 'An iron cart leads, a copper cart follows — and the follower gains on the grades. Brake the copper cart before she rear-ends the iron, throw the points at J6 north for her once the iron is through, and brake the iron before the smelter.',
     map: [
       '##############',
       '#........A...#',
@@ -322,7 +322,7 @@ export const LEVELS = [
   parseLevel({
     id: 5,
     name: 'Twin Seams',
-    hint: 'Two carts, two smelters, one pair of hands. Copper takes the short lane north at F4; tin runs the long lane to L5 and climbs to the tin smelter. Mind the brake windows: both carts sometimes need the same turn.',
+    hint: 'Two carts, two smelters, one pair of hands. Copper takes the short lane north at G5; tin runs the long lane to M6 and climbs to the tin smelter. Mind the brake windows: both carts sometimes need the same turn.',
     map: [
       '##############',
       '#.....A.....C#',
@@ -350,7 +350,7 @@ export const LEVELS = [
   parseLevel({
     id: 6,
     name: 'Three Smelters',
-    hint: 'Three carts, three smelters, two points to dance. Copper goes north at F5, tin north at K5, iron runs east to the end — and the depot at H5 services the iron between her grades.',
+    hint: 'Three carts, three smelters, two points to dance. Copper goes north at G6, tin north at L6, iron runs east to the end — and the depot at I6 services the iron between her grades.',
     map: [
       '##############',
       '#.....A....C.#',
@@ -378,7 +378,7 @@ export const LEVELS = [
   parseLevel({
     id: 7,
     name: 'The Full Shift',
-    hint: 'Everything the mine has taught, on one shift. Copper climbs the shaft at E5, turns east at E2, and drops to the copper smelter at J4; tin takes the long lane north at K5; iron runs east past the depot. Three deadlines, three brake gauges — spend each turn like it matters.',
+    hint: 'Everything the mine has taught, on one shift. Copper climbs the shaft at F6, turns east at F3, and drops to the copper smelter at K5; tin takes the long lane north at L6; iron runs east past the depot. Three deadlines, three brake gauges — spend each turn like it matters.',
     map: [
       '##############',
       '#..........C.#',
@@ -407,7 +407,7 @@ export const LEVELS = [
   parseLevel({
     id: 8,
     name: 'The Junction',
-    hint: 'Three lanes, three deadlines, one pair of hands. Copper north at F4, tin north at L5, iron all the way east — and the depots are there for the day the brakes run thin. Watch the order board: the tight deadline goes first.',
+    hint: 'Three lanes, three deadlines, one pair of hands. Copper north at G5, tin north at M6, iron all the way east — and the depots are there for the day the brakes run thin. Watch the order board: the tight deadline goes first.',
     map: [
       '##############',
       '#.....A.....C#',
@@ -436,7 +436,7 @@ export const LEVELS = [
   parseLevel({
     id: 9,
     name: 'Iron Haul',
-    hint: 'A heavy iron load and two points standing wrong. Throw the points at G6 east and at L4 north before she gets there — and brake her on every grade. The depot at K6 services her brakes for the last climb.',
+    hint: 'A heavy iron load and two points standing wrong. Throw the points at H7 east and at M5 north before she gets there — and brake her on every grade. The depot at L7 services her brakes for the last climb.',
     map: [
       '##############',
       '#......A....B#',
@@ -463,7 +463,7 @@ export const LEVELS = [
   parseLevel({
     id: 10,
     name: 'Deep Cut',
-    hint: 'Two lanes, two smelters, one long way round for the tin. Copper takes the short lane north at F4; tin runs east, climbs the far shaft, and comes back west along the high lane to G1. Her deadline is the tight one — keep her moving.',
+    hint: 'Two lanes, two smelters, one long way round for the tin. Copper takes the short lane north at G5; tin runs east, climbs the far shaft, and comes back west along the high lane to H2. Her deadline is the tight one — keep her moving.',
     map: [
       '##############',
       '#.....AC.....#',
@@ -490,7 +490,7 @@ export const LEVELS = [
   parseLevel({
     id: 11,
     name: 'The Long Switchback',
-    hint: 'A heavy load on the longest haul in the mine. Four grades, one depot — and the depot is not a luxury: without it her brakes give out before the last grade. Throw the points at E3 north at the end of the high lane.',
+    hint: 'A heavy load on the longest haul in the mine. Four grades, one depot — and the depot is not a luxury: without it her brakes give out before the last grade. Throw the points at F4 north at the end of the high lane.',
     map: [
       '##############',
       '#....B.......#',
@@ -516,7 +516,7 @@ export const LEVELS = [
   parseLevel({
     id: 12,
     name: 'The Switchback',
-    hint: 'One cart, one long way round. She runs east, climbs north, and comes back west along the high lane — brake her on every grade, and throw the points at E4 north before she reaches them.',
+    hint: 'One cart, one long way round. She runs east, climbs north, and comes back west along the high lane — brake her on every grade, and throw the points at F5 north before she reaches them.',
     map: [
       '##############',
       '#....A.......#',
