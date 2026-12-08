@@ -2,13 +2,13 @@
 
 A 3D minecart-switching puzzle built with Three.js. One deep copper mine, timber shoring, brass rails, and ore carts rolling down the grades. Throw the points, brake the carts on the downhill runs, and route every load to its correct smelter before the shift ends — without wearing the brakes out. Reading the mine is the skill.
 
-**Status: v0.1.0 — M1 core** (3 levels, solver pars 7, 10, 10, budgets par+3; ranks S ≤ par+1 / A ≤ par+4. Momentum + brake wear and the smelter order schedule are defined and unit-tested in the sim but locked in the UI as `?` slots — they unlock at M4. Local play: `npm run serve` (port 8961), then open the printed URL.
+**Status: v0.2.0 — M2 level craft** (12 levels, solver pars 7, 10, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, budgets par+3; ranks S ≤ par+1 / A ≤ par+4. Momentum + brake wear and the smelter order schedule are defined and unit-tested in the sim but locked in the UI as `?` slots — they unlock at M4. Local play: `npm run serve` (port 8961), then open the printed URL.
 
 ![Copperdeep menu — the demo mine at work behind the panels](docs/screenshots/menu-1280x720.png)
 
 ![Copperdeep gameplay — the copper cart rolling to her smelter](docs/screenshots/gameplay-1280x720.png)
 
-3 hand-crafted levels with solver-certified pars, a live animated menu (a demo mine replays the solver route behind the panels), full feedback bundles for every event (switch throw / brake screech / shunt thunk / wait / delivery / named denials / derail / overshoot / wrong smelter / crash / late / clear bell / fail / restart — switch levers swing, cart lanterns brighten at speed, smelter mouths flare as carts deliver, grade diamonds pulse amber), Web Audio SFX + generative music that lifts as carts deliver, particles / trauma shake / hit-stop, per-level best scores with S/A/B clear ranks, accessibility toggles, and bot-verified sim rules. **Depth systems (seeded at M1, live at M4):** carts gain speed on downhill grades — brake them the turn after they roll onto a grade; brakes wear per use (heavy loads wear two) and are serviced only at the depot; every cart sails on a deadline and owes one smelter. The systems interact: brake wear changes which carts can be stopped when, deadlines change which cart gets the switch when.
+12 hand-crafted levels with solver-certified pars, a live animated menu (a demo mine replays the solver route behind the panels), full feedback bundles for every event (switch throw / brake screech / shunt thunk / wait / delivery / named denials / derail / overshoot / wrong smelter / crash / late / clear bell / fail / restart — switch levers swing, cart lanterns brighten at speed, smelter mouths flare as carts deliver, grade diamonds pulse amber), Web Audio SFX + generative music that lifts as carts deliver, particles / trauma shake / hit-stop, per-level best scores with S/A/B clear ranks, accessibility toggles, and bot-verified sim rules. **Depth systems (seeded at M1, live at M4):** carts gain speed on downhill grades — brake them the turn after they roll onto a grade; brakes wear per use (heavy loads wear two) and are serviced only at the depot; every cart sails on a deadline and owes one smelter. The systems interact: brake wear changes which carts can be stopped when, deadlines change which cart gets the switch when.
 
 ## How to play
 
@@ -18,15 +18,24 @@ A 3D minecart-switching puzzle built with Three.js. One deep copper mine, timber
 - Score: 1000 for clearing + 300 per cart delivered + 50 per turn spare. Best score and rank (S within 1 turn of par · A within 4 · B any other clear) are saved per level; clearing unlocks the next.
 - **Momentum:** a cart on a grade gains speed — brake her before the points, the bend, or the smelter. **Orders:** each cart carries a deadline in turns and owes one smelter — the wrong smelter or a late delivery loses her. The brakes gauge and the order board are the clock.
 
-## Levels (3)
+## Levels (12)
 
 | # | Level | Size | Carts | Par turns | Budget (turns) | Identity |
 |---|-------|------|-------|-----------|----------------|----------|
 | 1 | First Seam | 11×7 | 1 | 7 | 10 | Teaching level — one cart, two switches, four grades: throw + brake + deliver; brakes hold exactly four pulls |
 | 2 | The Long Drop | 12×8 | 1 | 10 | 13 | Heavy load, long drop, brake wear, depot service, two switches, a grade under the depot |
 | 3 | Three Carts | 14×8 | 3 | 10 | 13 | Three carts, one shared switch, staggered deadlines — the shunt staggers two brake windows |
+| 4 | The Convoy | 14×7 | 2 | 11 | 14 | Iron leads, copper follows on one lane — brake the follower before she rear-ends the leader; the shared switch flips between them |
+| 5 | Twin Seams | 14×8 | 2 | 12 | 15 | Two parallel lanes, one pair of hands — copper short north, tin long north; both carts sometimes need the same turn |
+| 6 | Three Smelters | 14×7 | 3 | 13 | 16 | Three carts, three smelters, two points to dance — copper north, tin north, iron east past the depot |
+| 7 | The Full Shift | 14×7 | 3 | 14 | 17 | Everything at once — copper climbs and drops east, tin takes the long lane, iron runs past the depot; three deadlines |
+| 8 | The Junction | 14×8 | 3 | 15 | 18 | Three lanes, three deadlines — copper, tin and iron on parallel lanes; the tight deadline goes first |
+| 9 | Iron Haul | 14×8 | 1 | 16 | 19 | A heavy load on a long haul — two points standing wrong, a depot for the last climb |
+| 10 | Deep Cut | 14×7 | 2 | 17 | 20 | Copper short north; tin runs east, climbs the far shaft and comes back west along the high lane |
+| 11 | The Long Switchback | 14×8 | 1 | 18 | 21 | The longest haul — four grades, one depot, and the depot is not a luxury: without it her brakes give out |
+| 12 | The Switchback | 14×8 | 1 | 19 | 22 | One cart, one long way round — east, north, west, north; every grade must be braked |
 
-Par is pinned to the cart lanes and the brake windows, so the difficulty curve is in systems, not par: the L1–L3 arc ramps 7→10 while brake wear, depot service, heavy loads and tight deadlines compound. L1 teaches; L2 opens the second arc with a long drop and a grade under the depot; L3 is three carts sharing one switch, where the shunt is load-bearing.
+Par is pinned to the cart lanes and the brake windows, so the difficulty curve is in systems, not par: the twelve-level arc ramps 7→19 with solver par strictly increasing from L3 on, while brake wear, depot service, heavy loads and tight deadlines compound. L1 teaches; L2 opens the second arc with a long drop and a grade under the depot; L3 is three carts sharing one switch, where the shunt is load-bearing. L4–L8 add shared-switch timing, parallel-lane action economy and three-cart switch dances; L9–L12 are long-haul switchbacks where the depot and the brake gauge decide the run. M4 seeds are planted throughout: spare brake wear on most carts, depots placed where a run will later be saved, and staggered deadlines that already bite on the tight ones (copper owes 10 turns on L8, 9 on L10).
 
 ## Design rules
 
@@ -49,7 +58,7 @@ Par is pinned to the cart lanes and the brake windows, so the difficulty curve i
 npm test              # smoke + bot gates
 npm run smoke         # sim rules (track/switch/curve/grades/wear/depot/denials/win/fail/score/rank/save,
                       # par certification, seeded momentum + schedule rules, one-strategy gate)
-npm run bot           # anti-slop gates: solver clears all 3 levels at par;
+npm run bot           # anti-slop gates: solver clears all 12 levels at par;
                       # greedy/spam/pass bots lose; random-act 0/200 per level (0/1000 probed);
                       # switch-only / brake-only / shunt-only solvers fail; wear-blind and
                       # deadline-blind optima coincide with the real pars (systems proven by labs)

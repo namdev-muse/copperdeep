@@ -1,4 +1,4 @@
-// Copperdeep v0.1.0 — Three.js presentation layer.
+// Copperdeep v0.2.0 — Three.js presentation layer.
 // Pure sim lives in physics.js (no DOM, no Three.js). This file owns
 // rendering, input, audio, game feel and the screen stack.
 //

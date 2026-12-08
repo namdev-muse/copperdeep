@@ -1,4 +1,4 @@
-// Copperdeep v0.1.0 — pure simulation core (no DOM, no Three.js).
+// Copperdeep v0.2.0 — pure simulation core (no DOM, no Three.js).
 //
 // A 3D minecart-switching puzzle. The ONE verb: ROUTE THE ORE.
 // Each turn the player performs ONE action — FLIP a track switch,
@@ -62,7 +62,7 @@
 //    one past the budget (no bite); Levels 2–3 stagger them so the
 //    delivery order is itself a decision.
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 export const SAVE_KEY = 'copperdeep-save-v1';
 
 export const TOOLS = ['switch', 'brake', 'shunt', 'wait'];
@@ -291,6 +291,252 @@ export const LEVELS = [
       { tool: 'switch', x: 5, y: 3 }, { tool: 'brake', x: 11, y: 4 },
       { tool: 'brake', x: 5, y: 2 },
       { tool: 'wait' }, { tool: 'wait' },
+    ],
+  }),
+  parseLevel({
+    id: 4,
+    name: 'The Convoy',
+    hint: 'An iron cart leads, a copper cart follows — and the follower gains on the grades. Brake the copper cart before she rear-ends the iron, throw the points at I5 north for her once the iron is through, and brake the iron before the smelter.',
+    map: [
+      '##############',
+      '#........A...#',
+      '#........|...#',
+      '#........|...#',
+      '#........|...#',
+      '#--------s--B#',
+      '##############',
+    ],
+    switches: [
+      { x: 9, y: 5, entry: 'E', exits: { A: 'N', B: 'E' }, state: 'B' },
+    ],
+    downhill: ['5,5', '7,5', '11,5', '9,3'],
+    carts: [
+      { x: 3, y: 5, dir: 'E', ore: 'iron', load: 'heavy', speed: 1, wear: 4, wearMax: 4, deadline: 13, name: 'Iron' },
+      { x: 1, y: 5, dir: 'E', ore: 'copper', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 15, name: 'Copper' },
+    ],
+    budget: 14, parActions: 11,
+    parPath: [
+      { tool: 'switch', x: 9, y: 5 }, { tool: 'switch', x: 9, y: 5 }, { tool: 'switch', x: 9, y: 5 }, { tool: 'shunt', x: 7, y: 5 }, { tool: 'brake', x: 7, y: 5 }, { tool: 'brake', x: 7, y: 5 }, { tool: 'switch', x: 9, y: 5 }, { tool: 'switch', x: 9, y: 5 }, { tool: 'brake', x: 11, y: 5 }, { tool: 'brake', x: 9, y: 3 }, { tool: 'switch', x: 9, y: 5 }
+    ],
+  }),
+  parseLevel({
+    id: 5,
+    name: 'Twin Seams',
+    hint: 'Two carts, two smelters, one pair of hands. Copper takes the short lane north at F4; tin runs the long lane to L5 and climbs to the tin smelter. Mind the brake windows: both carts sometimes need the same turn.',
+    map: [
+      '##############',
+      '#.....A.....C#',
+      '#.....|.....|#',
+      '#.....|.....|#',
+      '#-----s.....|#',
+      '#-----------s#',
+      '#...........|#',
+      '##############',
+    ],
+    switches: [
+      { x: 6, y: 4, entry: 'E', exits: { A: 'N', B: 'E' }, state: 'B' },
+      { x: 12, y: 5, entry: 'E', exits: { A: 'N', B: 'E' }, state: 'B' },
+    ],
+    downhill: ['3,4', '6,2', '4,5', '9,5', '12,2'],
+    carts: [
+      { x: 1, y: 4, dir: 'E', ore: 'copper', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 13, name: 'Copper' },
+      { x: 1, y: 5, dir: 'E', ore: 'tin', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 16, name: 'Tin' },
+    ],
+    budget: 15, parActions: 12,
+    parPath: [
+      { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 5, y: 4 }, { tool: 'switch', x: 12, y: 5 }, { tool: 'shunt', x: 6, y: 3 }, { tool: 'brake', x: 10, y: 5 }, { tool: 'brake', x: 6, y: 2 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 12, y: 2 }
+    ],
+  }),
+  parseLevel({
+    id: 6,
+    name: 'Three Smelters',
+    hint: 'Three carts, three smelters, two points to dance. Copper goes north at F5, tin north at K5, iron runs east to the end — and the depot at H5 services the iron between her grades.',
+    map: [
+      '##############',
+      '#.....A....C.#',
+      '#.....|....|.#',
+      '#.....|....|.#',
+      '#.....|....|.#',
+      '#-----s-D--sB#',
+      '##############',
+    ],
+    switches: [
+      { x: 6, y: 5, entry: 'E', exits: { A: 'N', B: 'E' }, state: 'B' },
+      { x: 11, y: 5, entry: 'E', exits: { A: 'N', B: 'E' }, state: 'B' },
+    ],
+    downhill: ['4,5', '6,3', '11,3', '10,5'],
+    carts: [
+      { x: 1, y: 5, dir: 'E', ore: 'copper', load: 'light', speed: 1, wear: 3, wearMax: 3, deadline: 13, name: 'Copper' },
+      { x: 2, y: 5, dir: 'E', ore: 'tin', load: 'light', speed: 1, wear: 3, wearMax: 3, deadline: 16, name: 'Tin' },
+      { x: 3, y: 5, dir: 'E', ore: 'iron', load: 'heavy', speed: 1, wear: 4, wearMax: 4, deadline: 17, name: 'Iron' },
+    ],
+    budget: 16, parActions: 13,
+    parPath: [
+      { tool: 'shunt', x: 1, y: 5 }, { tool: 'brake', x: 4, y: 5 }, { tool: 'brake', x: 4, y: 5 }, { tool: 'shunt', x: 3, y: 5 }, { tool: 'shunt', x: 3, y: 5 }, { tool: 'switch', x: 6, y: 5 }, { tool: 'brake', x: 4, y: 5 }, { tool: 'brake', x: 10, y: 5 }, { tool: 'brake', x: 10, y: 5 }, { tool: 'switch', x: 11, y: 5 }, { tool: 'brake', x: 6, y: 3 }, { tool: 'brake', x: 11, y: 3 }, { tool: 'switch', x: 6, y: 5 }
+    ],
+  }),
+  parseLevel({
+    id: 7,
+    name: 'The Full Shift',
+    hint: 'Everything the mine has taught, on one shift. Copper climbs the shaft at E5, turns east at E2, and drops to the copper smelter at J4; tin takes the long lane north at K5; iron runs east past the depot. Three deadlines, three brake gauges — spend each turn like it matters.',
+    map: [
+      '##############',
+      '#..........C.#',
+      '#....s----\\|.#',
+      '#....|....||.#',
+      '#....|....A|.#',
+      '#----s-D---sB#',
+      '##############',
+    ],
+    switches: [
+      { x: 5, y: 5, entry: 'E', exits: { A: 'N', B: 'E' }, state: 'B' },
+      { x: 5, y: 2, entry: 'N', exits: { A: 'E', B: 'N' }, state: 'B' },
+      { x: 11, y: 5, entry: 'E', exits: { A: 'N', B: 'E' }, state: 'B' },
+    ],
+    downhill: ['3,5', '5,3', '10,3', '11,3', '10,5'],
+    carts: [
+      { x: 1, y: 5, dir: 'E', ore: 'copper', load: 'light', speed: 1, wear: 3, wearMax: 3, deadline: 16, name: 'Copper' },
+      { x: 2, y: 5, dir: 'E', ore: 'tin', load: 'light', speed: 1, wear: 3, wearMax: 3, deadline: 17, name: 'Tin' },
+      { x: 3, y: 5, dir: 'E', ore: 'iron', load: 'heavy', speed: 1, wear: 5, wearMax: 5, deadline: 18, name: 'Iron' },
+    ],
+    budget: 17, parActions: 14,
+    parPath: [
+      { tool: 'switch', x: 5, y: 2 }, { tool: 'brake', x: 3, y: 5 }, { tool: 'brake', x: 3, y: 5 }, { tool: 'switch', x: 5, y: 2 }, { tool: 'switch', x: 5, y: 5 }, { tool: 'switch', x: 5, y: 2 }, { tool: 'brake', x: 5, y: 3 }, { tool: 'brake', x: 10, y: 5 }, { tool: 'brake', x: 10, y: 5 }, { tool: 'switch', x: 11, y: 5 }, { tool: 'switch', x: 5, y: 5 }, { tool: 'brake', x: 11, y: 3 }, { tool: 'switch', x: 5, y: 5 }, { tool: 'brake', x: 10, y: 3 }
+    ],
+  }),
+  parseLevel({
+    id: 8,
+    name: 'The Junction',
+    hint: 'Three lanes, three deadlines, one pair of hands. Copper north at F4, tin north at L5, iron all the way east — and the depots are there for the day the brakes run thin. Watch the order board: the tight deadline goes first.',
+    map: [
+      '##############',
+      '#.....A.....C#',
+      '#.....|.....|#',
+      '#.....|.....|#',
+      '#-----s.....|#',
+      '#------D----s#',
+      '#-------D---B#',
+      '##############',
+    ],
+    switches: [
+      { x: 6, y: 4, entry: 'E', exits: { A: 'N', B: 'E' }, state: 'B' },
+      { x: 12, y: 5, entry: 'E', exits: { A: 'N', B: 'E' }, state: 'B' },
+    ],
+    downhill: ['3,4', '6,2', '12,2', '5,6', '10,6'],
+    carts: [
+      { x: 1, y: 4, dir: 'E', ore: 'copper', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 10, name: 'Copper' },
+      { x: 1, y: 5, dir: 'E', ore: 'tin', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 18, name: 'Tin' },
+      { x: 1, y: 6, dir: 'E', ore: 'iron', load: 'heavy', speed: 1, wear: 6, wearMax: 6, deadline: 19, name: 'Iron' },
+    ],
+    budget: 18, parActions: 15,
+    parPath: [
+      { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 5, y: 4 }, { tool: 'switch', x: 12, y: 5 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 6, y: 2 }, { tool: 'brake', x: 11, y: 6 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 12, y: 2 }
+    ],
+  }),
+  parseLevel({
+    id: 9,
+    name: 'Iron Haul',
+    hint: 'A heavy iron load and two points standing wrong. Throw the points at G6 east and at L4 north before she gets there — and brake her on every grade. The depot at K6 services her brakes for the last climb.',
+    map: [
+      '##############',
+      '#......A....B#',
+      '#......|....|#',
+      '#......|....|#',
+      '#......|....s#',
+      '#......|....|#',
+      '#------s---D/#',
+      '##############',
+    ],
+    switches: [
+      { x: 7, y: 6, entry: 'E', exits: { A: 'N', B: 'E' }, state: 'A' },
+      { x: 12, y: 4, entry: 'N', exits: { A: 'W', B: 'N' }, state: 'A' },
+    ],
+    downhill: ['5,6', '12,5', '12,3'],
+    carts: [
+      { x: 1, y: 6, dir: 'E', ore: 'iron', load: 'heavy', speed: 1, wear: 6, wearMax: 6, deadline: 17, name: 'Iron' },
+    ],
+    budget: 19, parActions: 16,
+    parPath: [
+      { tool: 'switch', x: 7, y: 6 }, { tool: 'switch', x: 7, y: 6 }, { tool: 'switch', x: 7, y: 6 }, { tool: 'switch', x: 7, y: 6 }, { tool: 'brake', x: 5, y: 6 }, { tool: 'switch', x: 7, y: 6 }, { tool: 'switch', x: 12, y: 4 }, { tool: 'switch', x: 7, y: 6 }, { tool: 'switch', x: 7, y: 6 }, { tool: 'switch', x: 7, y: 6 }, { tool: 'switch', x: 7, y: 6 }, { tool: 'switch', x: 7, y: 6 }, { tool: 'brake', x: 12, y: 5 }, { tool: 'switch', x: 7, y: 6 }, { tool: 'brake', x: 12, y: 3 }, { tool: 'switch', x: 7, y: 6 }
+    ],
+  }),
+  parseLevel({
+    id: 10,
+    name: 'Deep Cut',
+    hint: 'Two lanes, two smelters, one long way round for the tin. Copper takes the short lane north at F4; tin runs east, climbs the far shaft, and comes back west along the high lane to G1. Her deadline is the tight one — keep her moving.',
+    map: [
+      '##############',
+      '#.....AC.....#',
+      '#.....|s----\\#',
+      '#.....|.....|#',
+      '#-----s.....|#',
+      '#-------D---/#',
+      '##############',
+    ],
+    switches: [
+      { x: 6, y: 4, entry: 'E', exits: { A: 'N', B: 'E' }, state: 'B' },
+      { x: 7, y: 2, entry: 'W', exits: { A: 'N', B: 'W' }, state: 'B' },
+    ],
+    downhill: ['3,4', '6,2', '4,5', '12,3', '9,2'],
+    carts: [
+      { x: 1, y: 4, dir: 'E', ore: 'copper', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 9, name: 'Copper' },
+      { x: 1, y: 5, dir: 'E', ore: 'tin', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 21, name: 'Tin' },
+    ],
+    budget: 20, parActions: 17,
+    parPath: [
+      { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 5, y: 4 }, { tool: 'switch', x: 7, y: 2 }, { tool: 'shunt', x: 6, y: 3 }, { tool: 'brake', x: 10, y: 5 }, { tool: 'brake', x: 6, y: 2 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 12, y: 3 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 9, y: 2 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }
+    ],
+  }),
+  parseLevel({
+    id: 11,
+    name: 'The Long Switchback',
+    hint: 'A heavy load on the longest haul in the mine. Four grades, one depot — and the depot is not a luxury: without it her brakes give out before the last grade. Throw the points at E3 north at the end of the high lane.',
+    map: [
+      '##############',
+      '#....B.......#',
+      '#....|.......#',
+      '#----s------\\#',
+      '#....|......|#',
+      '#....|......|#',
+      '#----------D/#',
+      '##############',
+    ],
+    switches: [
+      { x: 5, y: 3, entry: 'W', exits: { A: 'N', B: 'W' }, state: 'B' },
+    ],
+    downhill: ['3,6', '9,6', '12,4', '8,3'],
+    carts: [
+      { x: 1, y: 6, dir: 'E', ore: 'iron', load: 'heavy', speed: 1, wear: 6, wearMax: 6, deadline: 19, name: 'Iron' },
+    ],
+    budget: 21, parActions: 18,
+    parPath: [
+      { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'brake', x: 11, y: 6 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'brake', x: 12, y: 4 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'brake', x: 6, y: 3 }, { tool: 'wait' }, { tool: 'switch', x: 5, y: 3 }
+    ],
+  }),
+  parseLevel({
+    id: 12,
+    name: 'The Switchback',
+    hint: 'One cart, one long way round. She runs east, climbs north, and comes back west along the high lane — brake her on every grade, and throw the points at E4 north before she reaches them.',
+    map: [
+      '##############',
+      '#....A.......#',
+      '#....|.......#',
+      '#....|.......#',
+      '#----s----\\..#',
+      '#....|....|..#',
+      '#---------/..#',
+      '##############',
+    ],
+    switches: [
+      { x: 5, y: 4, entry: 'W', exits: { A: 'N', B: 'W' }, state: 'B' },
+    ],
+    downhill: ['10,5', '7,4'],
+    carts: [
+      { x: 1, y: 6, dir: 'E', ore: 'copper', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 20, name: 'Copper' },
+    ],
+    budget: 22, parActions: 19,
+    parPath: [
+      { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'brake', x: 10, y: 5 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'brake', x: 7, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }
     ],
   }),
 ];
