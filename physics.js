@@ -1,4 +1,4 @@
-// Copperdeep v0.3.0 — pure simulation core (no DOM, no Three.js).
+// Copperdeep v0.4.0 — pure simulation core (no DOM, no Three.js).
 //
 // A 3D minecart-switching puzzle. The ONE verb: ROUTE THE ORE.
 // Each turn the player performs ONE action — FLIP a track switch,
@@ -36,7 +36,7 @@
 //  - '#' rock, '.' open ground (no track — a cart stepping there
 //    derails).
 //
-// Momentum & brake wear (seeded at M1, LIVE from M4 — Millwright pattern):
+// Momentum & brake wear (seeded at M1, LIVE since M4 — Millwright pattern):
 //  - Speed is 1 or 2. A cart stepping on a downhill grade cell gains
 //    +1 speed (max 2) at the end of the tick; a LIGHT cart stepping on
 //    an uphill grade drops to speed 1 (a heavy cart's momentum carries
@@ -56,13 +56,13 @@
 //  - A loss beats a win on the same tick (the mine is ruined even on
 //    a delivery tick); a delivery on its deadline turn still wins.
 //
-// Smelter order schedule (seeded at M1, LIVE from M4):
+// Smelter order schedule (seeded at M1, LIVE since M4):
 //  - Every cart posts a deadline in turns: a cart still at sea when
 //    its deadline turn ends is lost ('late'). Levels 1 runs deadlines
 //    one past the budget (no bite); Levels 2–3 stagger them so the
 //    delivery order is itself a decision.
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 export const SAVE_KEY = 'copperdeep-save-v1';
 
 export const TOOLS = ['switch', 'brake', 'shunt', 'wait'];
@@ -463,7 +463,7 @@ export const LEVELS = [
   parseLevel({
     id: 10,
     name: 'Deep Cut',
-    hint: 'Two lanes, two smelters, one long way round for the tin. Copper takes the short lane north at G5; tin runs east, climbs the far shaft, and comes back west along the high lane to H2. Her deadline is the tight one — keep her moving.',
+    hint: 'Two lanes, two smelters, one long way round for the tin. Copper takes the short lane north at G5; tin runs east, climbs the far shaft, and comes back west along the high lane to H2. Copper owes the smelter by turn 7 — her deadline is the tight one, so she goes first.',
     map: [
       '##############',
       '#.....AC.....#',
@@ -479,12 +479,12 @@ export const LEVELS = [
     ],
     downhill: ['3,4', '6,2', '4,5', '12,3', '9,2'],
     carts: [
-      { x: 1, y: 4, dir: 'E', ore: 'copper', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 9, name: 'Copper' },
+      { x: 1, y: 4, dir: 'E', ore: 'copper', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 7, name: 'Copper' },
       { x: 1, y: 5, dir: 'E', ore: 'tin', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 21, name: 'Tin' },
     ],
-    budget: 20, parActions: 17,
+    budget: 21, parActions: 18,
     parPath: [
-      { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 5, y: 4 }, { tool: 'switch', x: 7, y: 2 }, { tool: 'shunt', x: 6, y: 3 }, { tool: 'brake', x: 10, y: 5 }, { tool: 'brake', x: 6, y: 2 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 12, y: 3 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 9, y: 2 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }
+      { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 5, y: 4 }, { tool: 'switch', x: 7, y: 2 }, { tool: 'brake', x: 8, y: 5 }, { tool: 'brake', x: 6, y: 2 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 12, y: 3 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'brake', x: 9, y: 2 }, { tool: 'switch', x: 6, y: 4 }, { tool: 'switch', x: 6, y: 4 }
     ],
   }),
   parseLevel({
@@ -506,11 +506,11 @@ export const LEVELS = [
     ],
     downhill: ['3,6', '9,6', '12,4', '8,3'],
     carts: [
-      { x: 1, y: 6, dir: 'E', ore: 'iron', load: 'heavy', speed: 1, wear: 6, wearMax: 6, deadline: 19, name: 'Iron' },
+      { x: 1, y: 6, dir: 'E', ore: 'iron', load: 'heavy', speed: 1, wear: 5, wearMax: 5, deadline: 19, name: 'Iron' },
     ],
-    budget: 21, parActions: 18,
+    budget: 22, parActions: 19,
     parPath: [
-      { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'brake', x: 11, y: 6 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'brake', x: 12, y: 4 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'brake', x: 6, y: 3 }, { tool: 'wait' }, { tool: 'switch', x: 5, y: 3 }
+      { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'brake', x: 9, y: 6 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'brake', x: 12, y: 4 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'brake', x: 6, y: 3 }, { tool: 'switch', x: 5, y: 3 }, { tool: 'switch', x: 5, y: 3 }
     ],
   }),
   parseLevel({
@@ -522,21 +522,21 @@ export const LEVELS = [
       '#....A.......#',
       '#....|.......#',
       '#....|.......#',
-      '#----s----\\..#',
-      '#....|....|..#',
-      '#---------/..#',
+      '#----s-----\\.#',
+      '#....|.....|.#',
+      '#----------/.#',
       '##############',
     ],
     switches: [
       { x: 5, y: 4, entry: 'W', exits: { A: 'N', B: 'W' }, state: 'B' },
     ],
-    downhill: ['10,5', '7,4'],
+    downhill: ['11,5', '7,4', '9,6'],
     carts: [
-      { x: 1, y: 6, dir: 'E', ore: 'copper', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 20, name: 'Copper' },
+      { x: 1, y: 6, dir: 'E', ore: 'copper', load: 'light', speed: 1, wear: 4, wearMax: 4, deadline: 22, name: 'Copper' },
     ],
-    budget: 22, parActions: 19,
+    budget: 24, parActions: 21,
     parPath: [
-      { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'brake', x: 10, y: 5 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'brake', x: 7, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }
+      { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'brake', x: 9, y: 6 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'brake', x: 11, y: 5 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'brake', x: 7, y: 4 }, { tool: 'switch', x: 5, y: 4 }, { tool: 'wait' }, { tool: 'switch', x: 5, y: 4 }, { tool: 'switch', x: 5, y: 4 }
     ],
   }),
 ];
@@ -1109,8 +1109,23 @@ function solveFromState(board, start, maxTurns, opts = {}) {
   if (opts.ignoreWear) {
     sim = { ...sim, carts: board.carts.map((c) => ({ ...c, wear: 999, wearMax: 999 })) };
   }
+  // The relaxation has to live on the search state's carts as well:
+  // act() enforces deadlines and wear from run.carts, so relaxing
+  // only the board's cart defs (sim.carts above) never took effect —
+  // the search still ran under the real deadlines/wear and the M1
+  // wear/deadline-blind checks re-solved the real problem. Relax the
+  // DFS root's carts too, so the blind optima are real.
+  const root = {
+    switches: start.switches.map((sw) => ({ ...sw, exits: { ...sw.exits } })),
+    carts: start.carts.map((c) => ({
+      ...c,
+      ...(opts.ignoreDeadlines ? { deadline: board.budget } : {}),
+      ...(opts.ignoreWear ? { wear: 999, wearMax: 999 } : {}),
+    })),
+    turn: start.turn,
+  };
 
-  if (sim.carts.every((c, i) => start.carts[i].delivered)) {
+  if (sim.carts.every((c, i) => root.carts[i].delivered)) {
     return { actions: 0, path: [] };
   }
   const tt = new Map();
@@ -1179,10 +1194,10 @@ function solveFromState(board, start, maxTurns, opts = {}) {
     return false;
   }
 
-  const lb0 = lowerBound(sim, start);
+  const lb0 = lowerBound(sim, root);
   for (let limit = Math.max(1, lb0); limit <= maxTurns; limit++) {
     const path = [];
-    if (dfs(start, 0, limit, path)) {
+    if (dfs(root, 0, limit, path)) {
       return { actions: path.length, path: [...path] };
     }
     if (capped) return null;

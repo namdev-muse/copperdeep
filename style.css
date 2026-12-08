@@ -1,4 +1,4 @@
-/* Copperdeep v0.3.0 — foreman's ledger UI kit.
+/* Copperdeep v0.4.0 — foreman's ledger UI kit.
    Custom-authored for this game (user 2026-12-03, no generic
    defaults): chalk tallies on dark timber, brass rivets, stencilled
    cart names, copper-ore highlights on deep mine rock, teal
@@ -220,6 +220,8 @@ body.reduce-flashing h1 { animation: none; }
 .ore-dot.delivered { border-color: var(--copper-bright); box-shadow: 0 0 6px rgba(245, 160, 90, 0.7); }
 .ore-dot.lost { background: radial-gradient(circle at 50% 55%, #8a4a3a, #5a2a1a 65%, #3a1a10); border-color: var(--danger); }
 .cart-entry { display: inline-flex; align-items: center; gap: 3px; }
+.cart-entry.urgent .cart-dl { color: var(--amber-bright); font-weight: 800; }
+.cart-entry.worn .cart-dl { color: var(--danger); font-weight: 700; }
 .cart-dl { font-size: 0.85em; color: var(--cream); font-variant-numeric: tabular-nums; }
 .cart-sep { color: var(--muted); margin: 0 3px; }
 .hud-cursor {

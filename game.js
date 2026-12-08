@@ -1,4 +1,4 @@
-// Copperdeep v0.3.0 — Three.js presentation layer.
+// Copperdeep v0.4.0 — Three.js presentation layer.
 // Pure sim lives in physics.js (no DOM, no Three.js). This file owns
 // rendering, input, audio, game feel and the screen stack.
 //
@@ -19,6 +19,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   VERSION, SAVE_KEY, LEVELS, levelById,
   createRun, startRun, act as simAct, solve, rankFor, legalActions,
+  brakeCost,
   idx,
   defaultSave, parseSave, serializeSave, recordBest, isLevelUnlocked,
   FEEDBACK, clamp, mulberry32,
@@ -1064,21 +1065,24 @@ function updateHud() {
   turnsEl.classList.toggle('low', left <= 3 && run.phase === 'playing');
   $('hud-turns-fill').style.width = `${Math.max(0, (left / board.budget) * 100)}%`;
   $('hud-turns-fill').classList.toggle('low', left <= 3);
-  // Wear board: one gauge per cart (brakes left / max).
+  // Wear board: one gauge per cart (brakes left / max). A cart whose
+  // wear cannot pay one more pull reads WORN — she cannot be braked.
   const wear = $('hud-wear-pips');
   wear.innerHTML = '';
   board.carts.forEach((c, i) => {
+    const rc = run.carts[i];
+    const worn = !rc.delivered && !rc.lost && rc.wear < brakeCost(rc);
     const wrap = document.createElement('span');
-    wrap.className = 'cart-entry';
-    wrap.title = `${c.name}: brakes ${run.carts[i].wear}/${c.wearMax}, ${c.load} load, speed ${run.carts[i].speed}, due turn ${c.deadline}${run.carts[i].delivered ? ', delivered' : ''}`;
+    wrap.className = `cart-entry${worn ? ' worn' : ''}${rc.delivered ? ' delivered' : ''}`;
+    wrap.title = `${c.name}: brakes ${rc.wear}/${c.wearMax}, ${c.load} load, speed ${rc.speed}, due turn ${c.deadline}${rc.delivered ? ', delivered' : ''}${worn ? ' — brakes worn out, she cannot be braked' : ''}`;
     for (let g = 0; g < c.wearMax; g++) {
       const pip = document.createElement('span');
-      pip.className = `wear-pip${g < run.carts[i].wear ? ' full' : ''}${run.carts[i].delivered ? ' delivered' : ''}`;
+      pip.className = `wear-pip${g < rc.wear ? ' full' : ''}${rc.delivered ? ' delivered' : ''}`;
       wrap.appendChild(pip);
     }
     const dl = document.createElement('span');
     dl.className = 'cart-dl';
-    dl.textContent = ` ${c.name} ${run.carts[i].wear}/${c.wearMax} · due ${c.deadline}${run.carts[i].delivered ? ' · delivered' : ''}`;
+    dl.textContent = ` ${c.name} ${rc.wear}/${c.wearMax}${worn ? ' · worn' : ''}${rc.delivered ? ' · delivered' : ''}`;
     wrap.appendChild(dl);
     wear.appendChild(wrap);
     if (i < board.carts.length - 1) {
@@ -1088,18 +1092,22 @@ function updateHud() {
       wear.appendChild(sep);
     }
   });
-  // Order board: ore + deadline + state per cart.
+  // Order board: ore + turns left on the deadline + state per cart.
+  // The deadline reads as pressure ("due in N"), urgent inside 3.
   const orders = $('hud-carts-pips');
   orders.innerHTML = '';
   board.carts.forEach((c, i) => {
+    const rc = run.carts[i];
+    const left = c.deadline - run.turn;
+    const urgent = !rc.delivered && !rc.lost && left <= 3;
     const wrap = document.createElement('span');
-    wrap.className = 'cart-entry';
+    wrap.className = `cart-entry${urgent ? ' urgent' : ''}${rc.delivered ? ' delivered' : ''}${rc.lost ? ' lost' : ''}`;
     const dot = document.createElement('span');
-    dot.className = `ore-dot ore-${c.ore}${run.carts[i].delivered ? ' delivered' : ''}${run.carts[i].lost ? ' lost' : ''}`;
+    dot.className = `ore-dot ore-${c.ore}${rc.delivered ? ' delivered' : ''}${rc.lost ? ' lost' : ''}`;
     wrap.appendChild(dot);
     const dl = document.createElement('span');
     dl.className = 'cart-dl';
-    dl.textContent = ` ${ORE_NAMES[c.ore]} ${run.carts[i].delivered ? 'delivered' : run.carts[i].lost ? 'lost' : `due ${c.deadline}`}`;
+    dl.textContent = ` ${ORE_NAMES[c.ore]} ${rc.delivered ? 'delivered' : rc.lost ? 'lost' : left > 0 ? `due in ${left}` : 'due now'}`;
     wrap.appendChild(dl);
     orders.appendChild(wrap);
     if (i < board.carts.length - 1) {
@@ -1511,12 +1519,19 @@ function cycleTool() {
 }
 function onPointerMove(e) {
   if (!state.run || state.demo || state.phase !== 'playing') { hoverCell = null; return; }
+  // M4 (stale-denial fix): only the canvas itself moves the cursor
+  // or acts. This listener is window-level, so a pointer over a HUD
+  // button used to raycast onto the board and move the cursor — the
+  // M2 "cursor jump" watch item — and a pointerdown on a button
+  // fired a stray act/denial, the stale toast seen live in M2/M3.
+  if (!renderer || e.target !== renderer.domElement) { hoverCell = null; return; }
   hoverCell = pickCell(e.clientX, e.clientY);
   if (hoverCell) state.cursor = { ...hoverCell };
   updateHud();
 }
 function onPointerDown(e) {
   if (!state.run || state.demo || state.phase !== 'playing') return;
+  if (!renderer || e.target !== renderer.domElement) return;
   const cell = pickCell(e.clientX, e.clientY);
   if (!cell) return;
   state.cursor = { ...cell };
@@ -1809,11 +1824,11 @@ function wireButtons() {
   $('tool-shunt').addEventListener('click', () => toolButton('shunt'));
   $('tool-wait').addEventListener('click', () => { doAct('wait'); });
   $('chip-momentum').addEventListener('click', () => {
-    showToast('Momentum — carts gain speed on downhill grades; a fast cart derails on the points, a bend, or past her smelter. The full momentum depth deepens in later levels (M4).', 3200);
+    showToast('Momentum — carts gain speed on downhill grades; a fast cart derails on the points, a bend, or past her smelter. Brake her the turn after she rolls onto a grade — every pull wears the brakes, and only the depot services them.', 3600);
     playSfx('ui');
   });
   $('chip-orders').addEventListener('click', () => {
-    showToast('Orders — every cart sails on a deadline and owes one smelter; the wrong smelter or a late delivery loses her. The full order pressure deepens in later levels (M4).', 3200);
+    showToast('Orders — every cart sails on a deadline and owes one smelter; the wrong smelter or a late delivery loses her. The board counts the turns each cart has left — the tight deadline goes first.', 3600);
     playSfx('ui');
   });
   $('volume-range').addEventListener('input', (e) => {
