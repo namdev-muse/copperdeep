@@ -1,4 +1,4 @@
-// Copperdeep v0.2.0 — tail check: the short deep-link / a11y /
+// Copperdeep v0.3.0 — tail check: the short deep-link / a11y /
 // portrait / HUD-overflow tail of render-check.js, split out so
 // it runs in ~5 minutes on its own. (The full render-check's long
 // swiftshader session kept getting killed externally, so the tail

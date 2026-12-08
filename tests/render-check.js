@@ -1,4 +1,4 @@
-// Copperdeep v0.2.0 — headless browser render check.
+// Copperdeep v0.3.0 — headless browser render check.
 // Serves the game dir over local HTTP, loads it in a headless browser,
 // and asserts the M1 build by hook and by eye:
 //   - the menu renders over a LIVE demo (the demo mine replays
@@ -218,10 +218,10 @@ try {
     const primaries = [...document.querySelectorAll('#menu button.primary')];
     return primaries.length === 1 && primaries[0].id === 'btn-play';
   }));
-  check('menu shows the game version (live version verifiable by eye)', /Copperdeep v0\.2\.0/.test(menuText), menuText.slice(0, 200));
+  check('menu shows the game version (live version verifiable by eye)', /Copperdeep v0\.3\.0/.test(menuText), menuText.slice(0, 200));
   check('no engine text on the player-facing menu', !/three\.js|webgl/i.test(menuText.replace(/needs WebGL/i, '')));
   check('menu lists 12 levels (M2)', await page.evaluate(() => window.__copper.levels().length === 12));
-  check('hook reports version 0.2.0', await page.evaluate(() => window.__copper.version === '0.2.0'));
+  check('hook reports version 0.3.0', await page.evaluate(() => window.__copper.version === '0.3.0'));
   check('hook certifies 12 levels, pars 7,10,10,11..19, budgets par+3', await page.evaluate(() => {
     const bs = window.__copper.levels();
     if (bs.length !== 12) return false;
@@ -296,6 +296,11 @@ try {
     && document.getElementById('chip-orders').textContent.trim() === '? ORDERS'
     && document.getElementById('chip-momentum').classList.contains('locked')
     && document.getElementById('chip-orders').classList.contains('locked')));
+  check('M3: flow line states select-then-click in play (no unexplained select)', await page.evaluate(() =>
+    /Pick a tool, then click a cell/.test(document.getElementById('hud-flow').textContent)
+    && /click the picked tool again/.test(document.getElementById('hud-flow').textContent)
+    && /WAIT acts at once/.test(document.getElementById('hud-flow').textContent)),
+    await page.evaluate(() => document.getElementById('hud-flow').textContent));
   const audio = await page.evaluate(() => window.__copper.audio());
   check('music loop runs after Play (audio live, scheduler on)', audio.musicOn && audio.playing, JSON.stringify(audio));
   check('level 1 starts with full budget, brakes 4/4, cart at (1,3)', await page.evaluate(() => {
@@ -360,6 +365,19 @@ try {
   check('real cell click throws the points (turn spent)', afterClick.info.turn === 1
     && afterClick.info.switches.find((s) => s.x === 4 && s.y === 3).state === 'A', JSON.stringify(afterClick.info));
 
+  // M3: clicking the already-picked tool acts at the cursor (the M2
+  // playtest gap — buttons only selected, nothing said so).
+  await page.evaluate(() => window.__copper.startLevel(1));
+  await page.keyboard.press('1'); // select switch
+  const cursor1 = await page.evaluate(() => window.__copper.info().cursor);
+  for (let i = 0; i < Math.abs(4 - cursor1.x); i++) await page.keyboard.press(4 > cursor1.x ? 'ArrowRight' : 'ArrowLeft');
+  await page.click('#tool-switch', { timeout: 120000 });
+  await page.waitForFunction(() => window.__copper.info().turn === 1, null, { timeout: 5000 });
+  const afterToolClick = await page.evaluate(() => ({ info: window.__copper.info(), feel: window.__copper.feel() }));
+  check('clicking the picked SWITCH tool acts at the cursor (turn spent, points thrown)', afterToolClick.info.turn === 1
+    && afterToolClick.info.switches.find((s) => s.x === 4 && s.y === 3).state === 'A'
+    && afterToolClick.feel.fxCounts.switch >= 1, JSON.stringify(afterToolClick.info));
+
   // Denied acts name their reasons (never silence), free of charge.
   const denied = await page.evaluate(() => {
     window.__copper.act('switch', 2, 2); // open ground — no points there
@@ -385,6 +403,18 @@ try {
     return { shown, hidden: document.getElementById('hud-toast').classList.contains('hidden') };
   });
   check('successful act clears the denial toast at once (no linger)', toastAfterGoodAct.shown && toastAfterGoodAct.hidden, JSON.stringify(toastAfterGoodAct));
+  // M3 hardening (M2 carryover): picking another tool moves on from
+  // a denial cue at once instead of letting it sit for its timer.
+  const toastAfterToolSwitch = await page.evaluate(() => {
+    window.__copper.startLevel(1); // fresh run, turn 0
+    window.__copper.act('switch', 2, 2); // denied — toast shows
+    const shown = !document.getElementById('hud-toast').classList.contains('hidden');
+    window.__copper.setTool('brake'); // picking another tool moves on
+    const hidden = document.getElementById('hud-toast').classList.contains('hidden');
+    window.__copper.act('wait'); // leave the run at turn 1, as the next check expects
+    return { shown, hidden };
+  });
+  check('picking another tool clears the denial toast at once (M2 stale-denial hardening)', toastAfterToolSwitch.shown && toastAfterToolSwitch.hidden, JSON.stringify(toastAfterToolSwitch));
   check('cursor readout names the cell state (no oracle)', await page.evaluate(() =>
     /Cursor [A-N]\d+ · (Solid rock|Open ground|Brass rail|Points|Depot|.+ smelter|.+ cart)/.test(document.getElementById('hud-cursor').textContent)),
     await page.evaluate(() => document.getElementById('hud-cursor').textContent));
@@ -420,8 +450,14 @@ try {
   const audit = await page.evaluate(async () => {
     window.__copper.startLevel(1);
     const s = window.__copper.solution(1);
-    for (const a of s.path) window.__copper.act(a.tool, a.x, a.y);
+    // M3: the feedback bundle fires synchronously inside the act —
+    // measure the first act's wall time (must land within ~100ms).
+    const t0 = performance.now();
+    window.__copper.act(s.path[0].tool, s.path[0].x, s.path[0].y);
+    const actMs = performance.now() - t0;
+    for (const a of s.path.slice(1)) window.__copper.act(a.tool, a.x, a.y);
     const out = {
+      actMs,
       counts: window.__copper.feel().fxCounts,
       info: window.__copper.info(),
       feel: window.__copper.feel(),
@@ -447,6 +483,12 @@ try {
     return f.cartsVisible === 1 && f.cartsDelivered === 1;
   }), JSON.stringify(audit.feel));
   check('audit: a pop was shown on delivery', audit.pops >= 1, JSON.stringify({ pops: audit.pops }));
+  check('M3: feedback bundle fires inside the act, well within ~100ms', audit.actMs < 100, JSON.stringify({ actMs: audit.actMs }));
+  // (one rAF frame after the audit measured 0.44 — the pile grows per
+  // frame and swiftshader frames run seconds apart, so wait long).
+  const pileGrown = await page.waitForFunction(() => window.__copper.feel().orePiles[0] > 0.5, null, { timeout: 30000 })
+    .then(() => true).catch(() => false);
+  check('M3: ore pile grows at the smelter on delivery (world shows progress)', pileGrown, JSON.stringify(await page.evaluate(() => window.__copper.feel().orePiles)));
   check('clear saves a best score', await page.evaluate(() => {
     const saved = JSON.parse(localStorage.getItem('copperdeep-save-v1') || '{}');
     return saved.best && saved.best[1] && saved.best[1].score === 1450 && saved.best[1].rank === 'S';
@@ -559,7 +601,12 @@ try {
   await page.waitForFunction(() => window.__copper.info().turn === 0, null, { timeout: 5000 });
   await page.keyboard.press('KeyP');
   await page.waitForFunction(() => !document.getElementById('pause').classList.contains('hidden'), null, { timeout: 5000 });
-  check('pause screen focuses Resume first (no trapped keyboard)', await page.evaluate(() => document.activeElement && document.activeElement.id === 'btn-resume'));
+  // Focus lands on a 30ms timer in showScreen — wait for it instead
+  // of asserting in the same tick as the visibility flip (swiftshader
+  // load makes the immediate read a race; M3 found it flaky).
+  const resumeFocused = await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'btn-resume', null, { timeout: 5000 })
+    .then(() => true).catch(() => false);
+  check('pause screen focuses Resume first (no trapped keyboard)', resumeFocused);
   await page.keyboard.press('Enter');
   check('Enter on Resume closes the pause screen', await page.evaluate(() => document.getElementById('pause').classList.contains('hidden')));
 

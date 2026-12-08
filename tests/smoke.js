@@ -1,4 +1,4 @@
-// Copperdeep v0.2.0 — smoke tests for the pure sim (physics.js).
+// Copperdeep v0.3.0 — smoke tests for the pure sim (physics.js).
 // Run: node tests/smoke.js
 import {
   VERSION, SAVE_KEY, TOOLS, SCORE,
@@ -17,7 +17,7 @@ function check(name, cond, extra) {
 }
 
 console.log('smoke: Copperdeep ' + VERSION);
-check('version is 0.2.0', VERSION === '0.2.0', VERSION);
+check('version is 0.3.0', VERSION === '0.3.0', VERSION);
 check('save key is copperdeep-save-v1', SAVE_KEY === 'copperdeep-save-v1', SAVE_KEY);
 check('tools are switch+brake+shunt+wait', TOOLS.join(',') === 'switch,brake,shunt,wait', TOOLS.join(','));
 check('score parts are clear 1000 / cart 300 / spare 50',
@@ -552,6 +552,17 @@ check('cloneRun copies state without aliasing', (() => {
 check('M1: every event has a feedback bundle (switch/brake/shunt/wait/deliver/denied/derailed/overshoot/wrong/crash/late/clear/fail/restart)',
   ['switch', 'brake', 'shunt', 'wait', 'deliver', 'denied', 'derailed', 'overshoot', 'wrong', 'crash', 'late', 'clear', 'fail', 'restart']
     .every((k) => FEEDBACK[k] && FEEDBACK[k].tier && typeof FEEDBACK[k].trauma === 'number' && FEEDBACK[k].sfx && typeof FEEDBACK[k].particles === 'number'));
+check('M3: every coordinate in every hint names a real switch, depot, smelter or grade cell (M2 hints were off by one)', LEVELS.every((b) => {
+  const toks = [...b.hint.matchAll(/\b([A-N])(\d+)\b/g)];
+  return toks.every(([, col, row]) => {
+    const x = col.charCodeAt(0) - 65, y = Number(row) - 1;
+    const i = y * b.cols + x;
+    const t = b.terrain[i];
+    return b.switches.some((s) => s.x === x && s.y === y)
+      || t === 'D' || t === 'd' || ['A', 'B', 'C'].includes(t)
+      || b.downhill.has(i) || b.uphill.has(i);
+  });
+}));
 check('M1: feedback trauma stays inside its tier band', Object.entries(FEEDBACK).every(([k, f]) => {
   const band = FEEDBACK_TIERS[f.tier];
   return band && f.trauma >= band.trauma[0] && f.trauma <= band.trauma[1] && f.hitStop === band.hitStop;

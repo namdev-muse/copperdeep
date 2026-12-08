@@ -1,4 +1,4 @@
-// Copperdeep v0.2.0 — screenshot sweep.
+// Copperdeep v0.3.0 — screenshot sweep.
 // Serves the game dir over local HTTP, loads it in a headless
 // browser, and captures menu + gameplay + levels 2/3 + fail states
 // at 1280x720 (the README shots) plus 2560x1080 and 1080x2340
