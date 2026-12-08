@@ -1,5 +1,11 @@
 # Copperdeep — DEVLOG
 
+## v0.3.0 — M3 feel & juice (2026-12-08)
+
+Feel & juice pass on the M2 twelve. First the M2 playtest debt: all nine L4–L12 hint coordinates were one column west and one row north (written from 0-based indices) — fixed and verified against the parsed boards, and locked in by a new smoke check that every coordinate in every hint names a real switch, depot, smelter or grade cell. The biggest playtest gap — tool buttons only *selected* and nothing on screen said so — is fixed two ways: a flow line under the tools ("Pick a tool, then click a cell — or click the picked tool again to act at the cursor. WAIT acts at once.") and re-click-to-act: clicking an already-picked tool acts at the cursor (WAIT already acted at once). The stale-denial carryover is hardened: a denial cue now clears the moment the player picks another tool, on top of the existing clear-on-good-act and 2.2s timer (headless probes assert both; the M2 live observation was never reproduced in the harness). Progression is now visible in the world as well as the HUD: a delivered cart's ore tips into a pile that grows at her smelter mouth beside the flare and the lit lamp.
+
+**Tests:** smoke (incl. the new hint-coordinate check) + bot + render-check + size sweep run after this entry (see the M3 run log).
+
 ## v0.2.0 — M2 level craft (2026-12-08)
 
 Nine new hand-crafted levels (L4–L12), solver pars 11–19 strictly increasing from L3 (full arc 7, 10, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19; budgets par+3). Each level has its own layout, switch topology, grade profile, depot placement and par: The Convoy (shared-switch timing on one lane), Twin Seams (parallel-lane action economy), Three Smelters (three-cart switch dance), The Full Shift (everything at once), The Junction (three parallel lanes, tight deadlines), Iron Haul (heavy long haul, two points standing wrong), Deep Cut (tin switchback), The Long Switchback (depot load-bearing), The Switchback (longest single-cart route).
