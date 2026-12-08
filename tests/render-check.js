@@ -1,17 +1,20 @@
-// Copperdeep v0.3.0 — headless browser render check.
+// Copperdeep v0.4.0 — headless browser render check.
 // Serves the game dir over local HTTP, loads it in a headless browser,
 // and asserts the M1 build by hook and by eye:
 //   - the menu renders over a LIVE demo (the demo mine replays
 //     the solver route behind the panels), with the version readable,
 //     no engine text, one clear primary Play action, 12 levels
 //   - Play starts level 1 with the HUD (turns gauge, brakes gauge,
-//     order board, SWITCH/BRAKE/SHUNT/WAIT tools, locked ? chips);
-//     a real keyboard cursor + Enter act, a real cell click, and
-//     hook acts all spend turns
+//     order board, SWITCH/BRAKE/SHUNT/WAIT tools, unlocked
+//     MOMENTUM/ORDERS chips); a real keyboard cursor + Enter act,
+//     a real cell click, and hook acts all spend turns
 //   - named denied cues: throwing points on open ground / braking
 //     an empty cell / braking at speed 1 names its reason (Tide
-//     lesson), never silence; locked momentum/orders chips name
-//     their locks on click
+//     lesson), never silence; the momentum/orders chips describe
+//     the live systems on click
+//   - a real mouse click on a HUD tool button spends NO turn and
+//     shows NO denial (M4 stale-denial fix: pointer acts are
+//     canvas-only)
 //   - the autopilot (solver route, real acts) clears level 1 at
 //     exactly par in the real browser; the complete screen shows
 //     score + parts + rank S; the best score is saved; level 2
@@ -218,14 +221,14 @@ try {
     const primaries = [...document.querySelectorAll('#menu button.primary')];
     return primaries.length === 1 && primaries[0].id === 'btn-play';
   }));
-  check('menu shows the game version (live version verifiable by eye)', /Copperdeep v0\.3\.0/.test(menuText), menuText.slice(0, 200));
+  check('menu shows the game version (live version verifiable by eye)', /Copperdeep v0\.4\.0/.test(menuText), menuText.slice(0, 200));
   check('no engine text on the player-facing menu', !/three\.js|webgl/i.test(menuText.replace(/needs WebGL/i, '')));
   check('menu lists 12 levels (M2)', await page.evaluate(() => window.__copper.levels().length === 12));
-  check('hook reports version 0.3.0', await page.evaluate(() => window.__copper.version === '0.3.0'));
-  check('hook certifies 12 levels, pars 7,10,10,11..19, budgets par+3', await page.evaluate(() => {
+  check('hook reports version 0.4.0', await page.evaluate(() => window.__copper.version === '0.4.0'));
+  check('hook certifies 12 levels, pars 7,10,10,11..21, budgets par+3', await page.evaluate(() => {
     const bs = window.__copper.levels();
     if (bs.length !== 12) return false;
-    const want = [7, 10, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+    const want = [7, 10, 10, 11, 12, 13, 14, 15, 16, 18, 19, 21];
     if (!bs.every((b, i) => b.par === want[i])) return false;
     return bs.every((b) => b.budget === b.par + 3);
   }));
@@ -287,15 +290,15 @@ try {
     await page.evaluate(() => document.getElementById('hud-hint').textContent));
   check('brakes board shows 4 wear pips for the Copper cart', await page.evaluate(() =>
     document.querySelectorAll('#hud-wear-pips .wear-pip').length === 4));
-  check('order board shows the Copper cart due turn 11', await page.evaluate(() =>
-    /Copper due 11/.test(document.getElementById('hud-carts-pips').textContent)),
+  check('order board shows the Copper cart due in 11 turns', await page.evaluate(() =>
+    /Copper due in 11/.test(document.getElementById('hud-carts-pips').textContent)),
     await page.evaluate(() => document.getElementById('hud-carts-pips').textContent));
-  check('SWITCH tool selected by default; locked chips show ? MOMENTUM / ? ORDERS', await page.evaluate(() =>
+  check('SWITCH tool selected by default; M4 chips are unlocked MOMENTUM / ORDERS', await page.evaluate(() =>
     document.getElementById('tool-switch').classList.contains('selected')
-    && document.getElementById('chip-momentum').textContent.trim() === '? MOMENTUM'
-    && document.getElementById('chip-orders').textContent.trim() === '? ORDERS'
-    && document.getElementById('chip-momentum').classList.contains('locked')
-    && document.getElementById('chip-orders').classList.contains('locked')));
+    && document.getElementById('chip-momentum').textContent.trim() === 'MOMENTUM'
+    && document.getElementById('chip-orders').textContent.trim() === 'ORDERS'
+    && !document.getElementById('chip-momentum').classList.contains('locked')
+    && !document.getElementById('chip-orders').classList.contains('locked')));
   check('M3: flow line states select-then-click in play (no unexplained select)', await page.evaluate(() =>
     /Pick a tool, then click a cell/.test(document.getElementById('hud-flow').textContent)
     && /click the picked tool again/.test(document.getElementById('hud-flow').textContent)
@@ -432,17 +435,20 @@ try {
   check('braking a slow cart is denied with a named reason',
     deniedSlow.turn === 0 && deniedSlow.lastDenied === 'slow' && /already slow/i.test(deniedSlow.toast), JSON.stringify(deniedSlow));
 
-  // Locked chips name their locks. DOM clicks (not pointer clicks):
-  // the toast text is what is under test, and the pointer-click
-  // stability wait is flaky under swiftshader load; pointer
-  // mechanics are already covered by the cell-click test above.
+  // M4 chips describe the live systems. DOM clicks (not pointer
+  // clicks): the toast text is what is under test, and the
+  // pointer-click stability wait is flaky under swiftshader load;
+  // pointer mechanics are covered by the m4-probe's real mouse
+  // click on a tool button (no turn spent, no denial toast).
   await page.evaluate(() => document.getElementById('chip-momentum').click());
-  check('locked momentum chip names its lock', await page.evaluate(() =>
-    /Momentum.*M4/i.test(document.getElementById('hud-toast').textContent)),
+  check('momentum chip describes the live momentum system', await page.evaluate(() =>
+    /Momentum.*downhill grades/i.test(document.getElementById('hud-toast').textContent)
+    && /depot services them/i.test(document.getElementById('hud-toast').textContent)),
     await page.evaluate(() => document.getElementById('hud-toast').textContent));
   await page.evaluate(() => document.getElementById('chip-orders').click());
-  check('locked orders chip names its lock', await page.evaluate(() =>
-    /Orders.*M4/i.test(document.getElementById('hud-toast').textContent)),
+  check('orders chip describes the live order schedule', await page.evaluate(() =>
+    /Orders.*deadline/i.test(document.getElementById('hud-toast').textContent)
+    && /tight deadline goes first/i.test(document.getElementById('hud-toast').textContent)),
     await page.evaluate(() => document.getElementById('hud-toast').textContent));
 
   // --- M1 feedback audit: replay the solver route for L1 through

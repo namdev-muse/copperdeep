@@ -1,4 +1,4 @@
-// Copperdeep v0.3.0 — screenshot sweep.
+// Copperdeep v0.4.0 — screenshot sweep.
 // Serves the game dir over local HTTP, loads it in a headless
 // browser, and captures menu + gameplay + levels 2/3 + fail states
 // at 1280x720 (the README shots) plus 2560x1080 and 1080x2340
@@ -228,6 +228,53 @@ try {
     console.log('  shot gameover-derailed-1280x720.png');
   }
   await l3.close();
+
+  // M4: late-game captures for the scorecard — L10 deadline pressure
+  // (copper due in 1 after 6 par moves), L11 depot run, L12 long
+  // haul, and the L10 'late' fail (shunt copper on her deadline
+  // turn instead of braking her into the smelter).
+  const l10 = await context.newPage();
+  await routeThree(l10, cachedThree);
+  l10.on('console', (msg) => { if (msg.type() === 'error') errors.push(`console: ${msg.text()}`); });
+  l10.on('pageerror', (err) => errors.push(`pageerror: ${String(err)}`));
+  await l10.goto(`http://127.0.0.1:${port}/?unlock=1`, { waitUntil: 'commit', timeout: 90000 });
+  await l10.waitForFunction(() => window.__copper, null, { timeout: 60000 });
+  async function shotOn(pg, name) {
+    const cdp = await pg.context().newCDPSession(pg);
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(SHOTS_DIR, name), Buffer.from(data, 'base64'));
+    console.log('  shot ' + name);
+  }
+  await l10.evaluate(() => {
+    window.__copper.startLevel(10);
+    const s = window.__copper.solution(10);
+    for (const a of s.path.slice(0, 6)) window.__copper.act(a.tool, a.x, a.y);
+  });
+  await l10.waitForTimeout(1200);
+  await shotOn(l10, 'level10-1280x720.png');
+  await l10.evaluate(() => {
+    window.__copper.startLevel(11);
+    const s = window.__copper.solution(11);
+    for (const a of s.path.slice(0, 7)) window.__copper.act(a.tool, a.x, a.y);
+  });
+  await l10.waitForTimeout(1200);
+  await shotOn(l10, 'level11-1280x720.png');
+  await l10.evaluate(() => {
+    window.__copper.startLevel(12);
+    const s = window.__copper.solution(12);
+    for (const a of s.path.slice(0, 9)) window.__copper.act(a.tool, a.x, a.y);
+  });
+  await l10.waitForTimeout(1200);
+  await shotOn(l10, 'level12-1280x720.png');
+  await l10.evaluate(() => {
+    window.__copper.startLevel(10);
+    const s = window.__copper.solution(10);
+    for (const a of s.path.slice(0, 6)) window.__copper.act(a.tool, a.x, a.y);
+    window.__copper.act('shunt', 6, 2); // hold copper on her deadline turn: 'late'
+  });
+  await l10.waitForTimeout(1200);
+  await shotOn(l10, 'gameover-late-1280x720.png');
+  await l10.close();
 
   // Size sweep: 2560x1080 menu + gameplay, 1080x2340 portrait menu.
   await page.setViewportSize({ width: 2560, height: 1080 });

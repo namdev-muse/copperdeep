@@ -1,4 +1,4 @@
-// Copperdeep v0.3.0 — smoke tests for the pure sim (physics.js).
+// Copperdeep v0.4.0 — smoke tests for the pure sim (physics.js).
 // Run: node tests/smoke.js
 import {
   VERSION, SAVE_KEY, TOOLS, SCORE,
@@ -17,7 +17,7 @@ function check(name, cond, extra) {
 }
 
 console.log('smoke: Copperdeep ' + VERSION);
-check('version is 0.3.0', VERSION === '0.3.0', VERSION);
+check('version is 0.4.0', VERSION === '0.4.0', VERSION);
 check('save key is copperdeep-save-v1', SAVE_KEY === 'copperdeep-save-v1', SAVE_KEY);
 check('tools are switch+brake+shunt+wait', TOOLS.join(',') === 'switch,brake,shunt,wait', TOOLS.join(','));
 check('score parts are clear 1000 / cart 300 / spare 50',
@@ -25,8 +25,8 @@ check('score parts are clear 1000 / cart 300 / spare 50',
 
 // --- level data sanity --------------------------------------------------------
 check('12 levels defined (M2)', LEVELS.length === 12);
-check('solver pars 7, 10, 10, 11..19 (strictly increasing from L3)',
-  LEVELS.map((b) => b.parActions).join(',') === '7,10,10,11,12,13,14,15,16,17,18,19',
+check('solver pars 7, 10, 10, 11..21 (strictly increasing from L3; M4 retune: L10 18, L11 19, L12 21)',
+  LEVELS.map((b) => b.parActions).join(',') === '7,10,10,11,12,13,14,15,16,18,19,21',
   LEVELS.map((b) => b.parActions).join(','));
 check('budgets are par+3 on every level (tight enough that flailing cannot recover)',
   LEVELS.every((b) => b.budget === b.parActions + 3),
@@ -44,6 +44,16 @@ check('deadlines: L1 11 (past the budget, no bite); L2 12; L3 10/12/13',
   LEVELS.map((b) => b.carts.map((c) => c.deadline).join(',')).join(' | '));
 check('deadlines never exceed budget+1 (a deadline past the budget cannot bite)',
   LEVELS.every((b) => b.carts.every((c) => c.deadline <= b.budget + 1)));
+check('M4 retune pinned: L10 copper deadline 7; L11 iron wearMax 5 (depot load-bearing); L12 deadline 22, 3 grades',
+  LEVELS[9].carts[0].deadline === 7
+  && LEVELS[10].carts[0].wearMax === 5
+  && LEVELS[11].carts[0].deadline === 22
+  && LEVELS[11].downhill.size === 3,
+  `L10 dl=${LEVELS[9].carts[0].deadline} L11 wearMax=${LEVELS[10].carts[0].wearMax} L12 dl=${LEVELS[11].carts[0].deadline} grades=${LEVELS[11].downhill.size}`);
+check('M4 solver relaxation is real (blind optima sit below the real pars — the M1 checks were vacuous before the root-cart fix)',
+  solve(LEVELS[9], { ignoreDeadlines: true }).actions === 17
+  && solve(LEVELS[10], { ignoreWear: true }).actions === 18,
+  `L10 dl-blind=${solve(LEVELS[9], { ignoreDeadlines: true }).actions} L11 wear-blind=${solve(LEVELS[10], { ignoreWear: true }).actions}`);
 check('every level starts unwon (no free win)',
   LEVELS.every((b) => { const r = createRun(b); return r.phase === 'playing' && r.carts.every((c) => !c.delivered && !c.lost); }));
 check('parPath length matches parActions on every level',

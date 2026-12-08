@@ -1,4 +1,4 @@
-// Copperdeep v0.3.0 — M3 targeted probe (m3-probe).
+// Copperdeep v0.4.0 — M3 targeted probe (m3-probe).
 // Re-verifies the four render-check FAILs that were harness issues,
 // not game bugs, after the fixes in tests/render-check.js:
 //   1. menu version regex was still v0.2.0 (stale test)
@@ -135,7 +135,7 @@ try {
 
   // 1. Menu version (render-check line 221, fixed regex).
   const menuText = await page.evaluate(() => document.getElementById('menu').textContent);
-  check('menu shows the game version v0.3.0 (live version verifiable by eye)', /Copperdeep v0\.3\.0/.test(menuText), menuText.slice(0, 200));
+  check('menu shows the game version v0.4.0 (live version verifiable by eye)', /Copperdeep v0\.4\.0/.test(menuText), menuText.slice(0, 200));
 
   // Play into level 1 (same path as the render check's Play click).
   await page.click('#btn-play', { timeout: 120000 });
