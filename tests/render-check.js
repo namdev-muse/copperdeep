@@ -1,9 +1,9 @@
-// Copperdeep v0.1.0 — headless browser render check.
+// Copperdeep v0.2.0 — headless browser render check.
 // Serves the game dir over local HTTP, loads it in a headless browser,
 // and asserts the M1 build by hook and by eye:
 //   - the menu renders over a LIVE demo (the demo mine replays
 //     the solver route behind the panels), with the version readable,
-//     no engine text, one clear primary Play action, 3 levels
+//     no engine text, one clear primary Play action, 12 levels
 //   - Play starts level 1 with the HUD (turns gauge, brakes gauge,
 //     order board, SWITCH/BRAKE/SHUNT/WAIT tools, locked ? chips);
 //     a real keyboard cursor + Enter act, a real cell click, and
@@ -218,26 +218,27 @@ try {
     const primaries = [...document.querySelectorAll('#menu button.primary')];
     return primaries.length === 1 && primaries[0].id === 'btn-play';
   }));
-  check('menu shows the game version (live version verifiable by eye)', /Copperdeep v0\.1\.0/.test(menuText), menuText.slice(0, 200));
+  check('menu shows the game version (live version verifiable by eye)', /Copperdeep v0\.2\.0/.test(menuText), menuText.slice(0, 200));
   check('no engine text on the player-facing menu', !/three\.js|webgl/i.test(menuText.replace(/needs WebGL/i, '')));
-  check('menu lists 3 levels (M1)', await page.evaluate(() => window.__copper.levels().length === 3));
-  check('hook reports version 0.1.0', await page.evaluate(() => window.__copper.version === '0.1.0'));
-  check('hook certifies 3 levels, pars 7,10,10, budgets par+3', await page.evaluate(() => {
+  check('menu lists 12 levels (M2)', await page.evaluate(() => window.__copper.levels().length === 12));
+  check('hook reports version 0.2.0', await page.evaluate(() => window.__copper.version === '0.2.0'));
+  check('hook certifies 12 levels, pars 7,10,10,11..19, budgets par+3', await page.evaluate(() => {
     const bs = window.__copper.levels();
-    if (bs.length !== 3) return false;
-    if (bs[0].par !== 7 || bs[1].par !== 10 || bs[2].par !== 10) return false;
+    if (bs.length !== 12) return false;
+    const want = [7, 10, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+    if (!bs.every((b, i) => b.par === want[i])) return false;
     return bs.every((b) => b.budget === b.par + 3);
   }));
   let solsOk = true;
   let solsDetail = '';
-  for (let n = 1; n <= 3; n++) {
+  for (let n = 1; n <= 12; n++) {
     const s = await page.evaluate((id) => window.__copper.solution(id), n);
     const want = (await page.evaluate(() => window.__copper.levels())).find((b) => b.id === n).par;
     if (!s || s.actions !== want || s.path.length !== s.actions) {
       solsOk = false; solsDetail = `L${n}: ${JSON.stringify(s && s.actions)} want ${want}`; break;
     }
   }
-  check('hook solver routes match par on all 3 levels', solsOk, solsDetail);
+  check('hook solver routes match par on all 12 levels', solsOk, solsDetail);
   const demo1 = await page.evaluate(() => ({ info: window.__copper.info(), demo: window.__copper.state.demo, demoLevel: window.__copper.state.demoLevel }));
   check('live demo runs behind the menu (demo on, level 1)', demo1.demo === true && demo1.demoLevel === 1, JSON.stringify(demo1));
   await page.waitForFunction((s) => {
@@ -257,10 +258,10 @@ try {
   await page.click('#btn-levels', { timeout: 120000 });
   await page.waitForFunction(() => !document.getElementById('levels').classList.contains('hidden'), null, { timeout: 5000 });
   await page.waitForTimeout(800);
-  check('level select shows 3 level cards', await page.evaluate(() => document.querySelectorAll('#level-grid .level-card').length === 3));
-  check('level 1 unlocked, 2-3 locked on a fresh save', await page.evaluate(() => {
+  check('level select shows 12 level cards', await page.evaluate(() => document.querySelectorAll('#level-grid .level-card').length === 12));
+  check('level 1 unlocked, 2-12 locked on a fresh save', await page.evaluate(() => {
     const cards = [...document.querySelectorAll('#level-grid .level-card')];
-    return cards.length === 3 && !cards[0].disabled && cards.slice(1).every((c) => c.disabled);
+    return cards.length === 12 && !cards[0].disabled && cards.slice(1).every((c) => c.disabled);
   }));
   // Settle: under swiftshader the compositor presents new frames
   // slowly, and a CDP capture taken <~2s after a panel appears can
@@ -610,7 +611,7 @@ try {
   await shot(cart2, 'level2-1280x720.png');
   await cart2.close();
   const unlock = await fresh(`http://127.0.0.1:${port}/?unlock=1`);
-  check('deep link ?unlock=1 unlocks all 3 levels', await unlock.evaluate(() => window.__copper.save.unlocked === 3));
+  check('deep link ?unlock=1 unlocks all 12 levels', await unlock.evaluate(() => window.__copper.save.unlocked === 12));
   await unlock.evaluate(() => window.__copper.startLevel(3));
   check('level 3 shows 3 carts (9 wear pips) and a 3-cart order board', await unlock.evaluate(() => {
     const pips = document.querySelectorAll('#hud-wear-pips .wear-pip').length;

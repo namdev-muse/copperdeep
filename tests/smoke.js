@@ -1,4 +1,4 @@
-// Copperdeep v0.1.0 — smoke tests for the pure sim (physics.js).
+// Copperdeep v0.2.0 — smoke tests for the pure sim (physics.js).
 // Run: node tests/smoke.js
 import {
   VERSION, SAVE_KEY, TOOLS, SCORE,
@@ -17,16 +17,16 @@ function check(name, cond, extra) {
 }
 
 console.log('smoke: Copperdeep ' + VERSION);
-check('version is 0.1.0', VERSION === '0.1.0', VERSION);
+check('version is 0.2.0', VERSION === '0.2.0', VERSION);
 check('save key is copperdeep-save-v1', SAVE_KEY === 'copperdeep-save-v1', SAVE_KEY);
 check('tools are switch+brake+shunt+wait', TOOLS.join(',') === 'switch,brake,shunt,wait', TOOLS.join(','));
 check('score parts are clear 1000 / cart 300 / spare 50',
   SCORE.clear === 1000 && SCORE.cart === 300 && SCORE.spareTurn === 50);
 
 // --- level data sanity --------------------------------------------------------
-check('3 levels defined (M1)', LEVELS.length === 3);
-check('solver pars 7, 10, 10',
-  LEVELS.map((b) => b.parActions).join(',') === '7,10,10',
+check('12 levels defined (M2)', LEVELS.length === 12);
+check('solver pars 7, 10, 10, 11..19 (strictly increasing from L3)',
+  LEVELS.map((b) => b.parActions).join(',') === '7,10,10,11,12,13,14,15,16,17,18,19',
   LEVELS.map((b) => b.parActions).join(','));
 check('budgets are par+3 on every level (tight enough that flailing cannot recover)',
   LEVELS.every((b) => b.budget === b.parActions + 3),
@@ -34,8 +34,8 @@ check('budgets are par+3 on every level (tight enough that flailing cannot recov
 check('level sizes fit 14x8 or smaller',
   LEVELS.every((b) => b.cols <= 14 && b.rows <= 8),
   LEVELS.map((b) => `${b.cols}x${b.rows}`).join(','));
-check('cart counts 1, 1, 3',
-  LEVELS.map((b) => b.carts.length).join(',') === '1,1,3',
+check('cart counts 1, 1, 3, 2, 2, 3, 3, 3, 1, 2, 1, 1',
+  LEVELS.map((b) => b.carts.length).join(',') === '1,1,3,2,2,3,3,3,1,2,1,1',
   LEVELS.map((b) => b.carts.length).join(','));
 check('deadlines: L1 11 (past the budget, no bite); L2 12; L3 10/12/13',
   LEVELS[0].carts[0].deadline === 11
@@ -48,7 +48,7 @@ check('every level starts unwon (no free win)',
   LEVELS.every((b) => { const r = createRun(b); return r.phase === 'playing' && r.carts.every((c) => !c.delivered && !c.lost); }));
 check('parPath length matches parActions on every level',
   LEVELS.every((b) => b.parPath.length === b.parActions));
-check('levelById finds each level', [1, 2, 3].every((id) => levelById(id).id === id));
+check('levelById finds each level', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].every((id) => levelById(id).id === id));
 
 // --- curve unit check ---------------------------------------------------------
 check('curveExit: / turns N->E, E->N, S->W, W->S; \\ turns N->W, W->N, S->E, E->S',
@@ -83,13 +83,13 @@ check('scores at par follow clear + carts + spare on every level', (() => {
   for (const m of b.parPath) act(run, m.tool, m.x, m.y);
   return run.score;
 }).join(','));
-check('scores at par are 1450 / 1450 / 2050', (() => {
+check('scores at par are 1450 / 1450 / 2050 / 1750 / 1750 / 2050 / 2050 / 2050 / 1450 / 1750 / 1450 / 1450', (() => {
   const scores = LEVELS.map((b) => {
     const run = createRun(b);
     for (const m of b.parPath) act(run, m.tool, m.x, m.y);
     return run.score;
   });
-  return scores.join(',') === '1450,1450,2050';
+  return scores.join(',') === '1450,1450,2050,1750,1750,2050,2050,2050,1450,1750,1450,1450';
 })());
 
 // --- core sim rules -------------------------------------------------------------

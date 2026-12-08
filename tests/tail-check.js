@@ -1,4 +1,4 @@
-// Copperdeep v0.1.0 — tail check: the short deep-link / a11y /
+// Copperdeep v0.2.0 — tail check: the short deep-link / a11y /
 // portrait / HUD-overflow tail of render-check.js, split out so
 // it runs in ~5 minutes on its own. (The full render-check's long
 // swiftshader session kept getting killed externally, so the tail
@@ -197,7 +197,7 @@ try {
   await shot(cart2, 'level2-1280x720.png');
   await cart2.close();
   const unlock = await fresh(`http://127.0.0.1:${port}/?unlock=1`);
-  check('deep link ?unlock=1 unlocks all 3 levels', await unlock.evaluate(() => window.__copper.save.unlocked === 3));
+  check('deep link ?unlock=1 unlocks all 12 levels', await unlock.evaluate(() => window.__copper.save.unlocked === 12));
   await unlock.evaluate(() => window.__copper.startLevel(3));
   check('level 3 shows 3 carts (9 wear pips) and a 3-cart order board', await unlock.evaluate(() => {
     const pips = document.querySelectorAll('#hud-wear-pips .wear-pip').length;
